@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JMJ Intelligence — Venture Structure & Cost Brainstorm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Spline+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0d10; --panel:#111419; --panel-2:#161a21; --line:rgba(255,255,255,0.09);
+  --fg:#f4f5f7; --muted:rgba(244,245,247,0.55); --faint:rgba(244,245,247,0.32);
+  --gold:#F5B301; --cisco:#00BCEB; --green:#2ed47a; --amber:#ffab40; --red:#ff6b6b;
+  --display:'Bricolage Grotesque',Georgia,serif; --body:'Spline Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-0.02em;line-height:1.05}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--faint)}
+
+header{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;
+  background:radial-gradient(800px 300px at 10% -40%,rgba(245,179,1,0.10),transparent 60%),radial-gradient(800px 300px at 90% -40%,rgba(0,188,235,0.10),transparent 60%)}
+header h1{font-size:24px}header h1 .g{color:var(--gold)}header h1 .b{color:var(--cisco)}
+header .eyebrow{margin-bottom:8px}
+header .sub{color:var(--muted);font-size:12px;max-width:420px;margin-top:4px}
+
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.preset{font-family:var(--mono);font-size:11px;cursor:pointer;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);transition:all .15s}
+.preset:hover{color:var(--fg);border-color:rgba(255,255,255,0.25)}
+.preset.active{background:var(--gold);color:#1a1205;border-color:var(--gold);font-weight:600}
+
+.layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(380px,1.15fr);gap:0;align-items:stretch}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.controls{padding:22px 28px;border-right:1px solid var(--line)}
+.preview{padding:22px 28px;background:var(--panel)}
+
+.group{margin-bottom:26px}
+.group>.gtitle{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.field{margin-bottom:16px}
+.field label.flabel{display:block;font-size:12.5px;color:var(--fg);margin-bottom:8px;font-weight:500}
+.field .hint{font-size:11px;color:var(--faint);margin-top:5px;line-height:1.4}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-width:fit-content;font-family:var(--body);font-size:12px;cursor:pointer;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--muted);transition:all .15s}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:rgba(0,188,235,0.12);border-color:var(--cisco);color:#fff}
+.seg.gold button.on{background:rgba(245,179,1,0.14);border-color:var(--gold)}
+
+.rangewrap{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;background:var(--line);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 0 10px rgba(245,179,1,0.5)}
+.rangeval{font-family:var(--mono);font-size:13px;color:var(--gold);min-width:48px;text-align:right}
+
+.money{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px 12px}
+.money .cur{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.money input{flex:1;background:none;border:none;color:var(--fg);font-family:var(--mono);font-size:14px;padding:10px 0;outline:none;width:100%}
+.money .per{font-family:var(--mono);font-size:10px;color:var(--faint)}
+.tworow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:12.5px}
+.toggle .box{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex-shrink:0}
+.toggle .box::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--faint);transition:.2s}
+.toggle.on .box{background:rgba(46,212,122,0.3)}
+.toggle.on .box::after{transform:translateX(16px);background:var(--green)}
+
+/* preview */
+.verdict{border-radius:14px;padding:18px 20px;margin-bottom:20px;border:1px solid var(--line)}
+.verdict .vh{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:17px;margin-bottom:8px}
+.verdict .pip{width:11px;height:11px;border-radius:50%}
+.verdict p{font-size:12.5px;color:var(--muted);line-height:1.5}
+.verdict.green{background:rgba(46,212,122,0.07);border-color:rgba(46,212,122,0.35)} .verdict.green .pip{background:var(--green)} .verdict.green .vh{color:var(--green)}
+.verdict.amber{background:rgba(255,171,64,0.07);border-color:rgba(255,171,64,0.35)} .verdict.amber .pip{background:var(--amber)} .verdict.amber .vh{color:var(--amber)}
+.verdict.red{background:rgba(255,107,107,0.07);border-color:rgba(255,107,107,0.4)} .verdict.red .pip{background:var(--red)} .verdict.red .vh{color:var(--red)}
+
+.structline{font-size:12.5px;color:var(--muted);margin-bottom:18px;line-height:1.6}
+.structline b{color:var(--fg);font-weight:600}
+
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.numcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel-2)}
+.numcard .l{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+.numcard .v{font-family:var(--display);font-size:23px;margin-top:7px;font-weight:800}
+.numcard .v.gold{color:var(--gold)} .numcard .v.cisco{color:var(--cisco)} .numcard .v.green{color:var(--green)} .numcard .v.red{color:var(--red)}
+.numcard .s{font-size:10.5px;color:var(--muted);margin-top:5px}
+
+.bar{height:26px;border-radius:7px;display:flex;overflow:hidden;margin-bottom:6px;border:1px solid var(--line)}
+.bar div{height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:#08090b;white-space:nowrap;overflow:hidden}
+.barleg{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:20px}
+.barleg span{display:inline-flex;align-items:center;gap:5px}.barleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.promptbox{border:1px solid var(--line);border-radius:14px;background:var(--panel-2);overflow:hidden;margin-top:8px}
+.promptbox .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.promptbox .ph .t{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint)}
+.copybtn{font-family:var(--body);font-size:12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:7px 14px;border-radius:8px;transition:all .15s}
+.copybtn:hover{border-color:var(--gold);color:var(--gold)}
+.copybtn.done{background:var(--green);color:#08090b;border-color:var(--green)}
+#prompt{padding:16px;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--muted);white-space:pre-wrap}
+.disclaimer{font-size:10.5px;color:var(--faint);margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Brainstorm tool · confidential · v1</div>
+    <h1>JMJ <span class="g">Intelligence</span> — structure &amp; <span class="b">cost</span> model</h1>
+    <div class="sub">Model the entity, decide where SodaLabs' return lives, and cost the build. Adjust anything — numbers are editable assumptions. Copy the summary out to send to Corrie / the fleet.</div>
+  </div>
+  <div class="presets" id="presets"></div>
+</header>
+
+<div class="layout">
+  <!-- ============ CONTROLS ============ -->
+  <div class="controls">
+
+    <div class="group">
+      <div class="gtitle">1 · Entity &amp; IP</div>
+      <div class="field">
+        <label class="flabel">What is the entity?</label>
+        <div class="seg" data-k="entity">
+          <button data-v="npo">Non-profit</button>
+          <button data-v="forprofit">For-profit Co</button>
+          <button data-v="hybrid">Hybrid (NPO + sub)</button>
+        </div>
+        <div class="hint">Strawman slide 2 = non-profit, profits back to JMJ.</div>
+      </div>
+      <div class="field">
+        <label class="flabel">SodaLabs engine — IP treatment</label>
+        <div class="seg gold" data-k="ip">
+          <button data-v="licensed">Licensed</button>
+          <button data-v="joint">Joint IP</button>
+          <button data-v="assigned">Assigned</button>
+        </div>
+        <div class="hint">The engine already exists (Archive Lab pipeline). "Licensed, never assigned" keeps it yours.</div>
+      </div>
+      <div class="field">
+        <label class="flabel">SodaLabs' position</label>
+        <div class="seg" data-k="position">
+          <button data-v="equity">Founding partner (equity)</button>
+          <button data-v="revshare">Revenue share</button>
+          <button data-v="licence">Licence fee</button>
+          <button data-v="vendor">Vendor (cost-line)</button>
+        </div>
+        <div class="hint">Strawman slide 9 lists SodaLabs as a vendor cost-line next to Azure/Cisco.</div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="gtitle">2 · SodaLabs return levers</div>
+      <div class="field">
+        <label class="flabel">Equity stake</label>
+        <div class="rangewrap"><input type="range" min="0" max="49" data-k="equityPct"><span class="rangeval" id="equityPct_v"></span></div>
+      </div>
+      <div class="field">
+        <label class="flabel">Revenue share</label>
+        <div class="rangewrap"><input type="range" min="0" max="30" data-k="revsharePct"><span class="rangeval" id="revsharePct_v"></span></div>
+      </div>
+      <div class="field">
+        <label class="flabel">Licence fee to SodaLabs</label>
+        <div class="money"><span class="cur">R</span><input type="number" data-k="licenceFee"><span class="per">/ month</span></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="gtitle">3 · One-off build</div>
+      <label class="toggle" id="prebuiltToggle"><span class="box"></span><span>Core engine already built by SodaLabs (not a funded line item)</span></label>
+      <div class="field" style="margin-top:14px">
+        <label class="flabel">POC build — knowledge graph + map + queryable history</label>
+        <div class="money"><span class="cur">R</span><input type="number" data-k="poc"><span class="per">once</span></div>
+      </div>
+      <div class="tworow">
+        <div class="field"><label class="flabel">Data / corpus ingestion</label><div class="money"><span class="cur">R</span><input type="number" data-k="ingestion"></div></div>
+        <div class="field"><label class="flabel">Design / UX</label><div class="money"><span class="cur">R</span><input type="number" data-k="design"></div></div>
+      </div>
+      <div class="field"><label class="flabel">Pilot area setup (Lorentzville–Troyeville–Victoria Yards)</label><div class="money"><span class="cur">R</span><input type="number" data-k="pilot"></div></div>
+    </div>
+
+    <div class="group">
+      <div class="gtitle">4 · Ongoing run (monthly)</div>
+      <div class="tworow">
+        <div class="field"><label class="flabel">Hosting / infra</label><div class="money"><span class="cur">R</span><input type="number" data-k="hosting"><span class="per">/mo</span></div></div>
+        <div class="field"><label class="flabel">LLM / API</label><div class="money"><span class="cur">R</span><input type="number" data-k="llm"><span class="per">/mo</span></div></div>
+        <div class="field"><label class="flabel">Maintenance / dev</label><div class="money"><span class="cur">R</span><input type="number" data-k="retainer"><span class="per">/mo</span></div></div>
+        <div class="field"><label class="flabel">Support / ops</label><div class="money"><span class="cur">R</span><input type="number" data-k="support"><span class="per">/mo</span></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="gtitle">5 · Revenue / funding (annual)</div>
+      <div class="field"><label class="flabel">Grant-funded pilot (heritage / smart-city / civic-tech)</label><div class="money"><span class="cur">R</span><input type="number" data-k="grant"><span class="per">/yr</span></div></div>
+      <div class="tworow">
+        <div class="field"><label class="flabel">Subscribers</label><div class="money"><input type="number" data-k="subs"><span class="per">orgs</span></div></div>
+        <div class="field"><label class="flabel">Price each</label><div class="money"><span class="cur">R</span><input type="number" data-k="subPrice"><span class="per">/mo</span></div></div>
+      </div>
+      <div class="field"><label class="flabel">CoJ / enterprise licence</label><div class="money"><span class="cur">R</span><input type="number" data-k="enterprise"><span class="per">/yr</span></div></div>
+    </div>
+
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview">
+    <div class="verdict" id="verdict">
+      <div class="vh"><span class="pip"></span><span id="verdictTitle"></span></div>
+      <p id="verdictText"></p>
+    </div>
+
+    <div class="structline" id="structline"></div>
+
+    <div class="nums">
+      <div class="numcard"><div class="l">One-off build</div><div class="v gold" id="n_build"></div><div class="s" id="s_build"></div></div>
+      <div class="numcard"><div class="l">Annual run cost</div><div class="v cisco" id="n_run"></div><div class="s">hosting · LLM · dev · support</div></div>
+      <div class="numcard"><div class="l">Projected annual revenue</div><div class="v" id="n_rev"></div><div class="s" id="s_rev"></div></div>
+      <div class="numcard"><div class="l">SodaLabs annual cash</div><div class="v green" id="n_soda"></div><div class="s" id="s_soda"></div></div>
+    </div>
+
+    <div class="bar" id="bar"></div>
+    <div class="barleg">
+      <span><i style="background:var(--cisco)"></i>Run cost</span>
+      <span><i style="background:var(--green)"></i>SodaLabs cash</span>
+      <span><i style="background:var(--gold)"></i>Surplus → JMJ</span>
+    </div>
+
+    <div class="promptbox">
+      <div class="ph"><span class="t">Summary to copy → Corrie / fleet</span><button class="copybtn" id="copy">Copy</button></div>
+      <div id="prompt"></div>
+    </div>
+
+    <div class="disclaimer">All Rand figures are editable placeholders / assumptions for brainstorming — replace with real quotes before sharing externally. The core engine is treated as existing SodaLabs IP, not a cost to be funded by the entity. This tool models structure and cash flow only; it is not legal or tax advice.</div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS={entity:'npo',ip:'licensed',position:'equity',equityPct:25,revsharePct:10,licenceFee:45000,
+  prebuilt:true,poc:350000,ingestion:200000,design:120000,pilot:80000,
+  hosting:18000,llm:14000,retainer:65000,support:22000,
+  grant:1500000,subs:35,subPrice:2800,enterprise:1200000};
+let state=Object.assign({},DEFAULTS);
+
+const PRESETS={
+  'Strawman as written':{entity:'npo',ip:'assigned',position:'vendor',equityPct:0,revsharePct:0,licenceFee:0},
+  'Licence + equity ★':{entity:'npo',ip:'licensed',position:'equity',equityPct:30,revsharePct:12,licenceFee:50000},
+  'Pure services':{entity:'npo',ip:'licensed',position:'licence',equityPct:0,revsharePct:0,licenceFee:75000},
+  'Hybrid co':{entity:'hybrid',ip:'joint',position:'revshare',equityPct:20,revsharePct:18,licenceFee:30000}
+};
+
+const R=n=>'R'+Math.round(n).toLocaleString('en-ZA');
+const Rk=n=>{n=Math.round(n);if(Math.abs(n)>=1e6)return'R'+(n/1e6).toFixed(2)+'m';if(Math.abs(n)>=1000)return'R'+Math.round(n/1000)+'k';return'R'+n;};
+
+function calc(){
+  const buildItems=state.poc+state.ingestion+state.design+state.pilot;
+  const build=buildItems; // engine prebuilt = not added
+  const run=(state.hosting+state.llm+state.retainer+state.support)*12;
+  const rev=state.grant+(state.subs*state.subPrice*12)+state.enterprise;
+  const licence=(state.position==='licence'||state.position==='equity'||state.position==='revshare')?state.licenceFee*12:(state.position==='vendor'?0:0);
+  const revshare=(state.position==='revshare'||state.position==='equity')?rev*(state.revsharePct/100):0;
+  const sodaCash=licence+revshare;
+  const surplus=rev-run-sodaCash;
+  return{build,run,rev,licence,revshare,sodaCash,surplus};
+}
+
+function verdict(){
+  const {sodaCash}=calc();
+  if(state.ip==='assigned'&&state.position==='vendor'&&state.entity==='npo')
+    return['red','The trap','Engine assigned into a non-profit and SodaLabs is a vendor cost-line. There is no structural place for ongoing return — the greater-good wrapper becomes the reason you never get paid. This is the strawman as written. Change the IP treatment or position.'];
+  if(state.ip==='assigned')
+    return['red','Crown jewels gone','Assigning the engine hands over the one thing competitors can’t rebuild. Even with equity/revshare, you’ve given away the asset. Switch to Licensed.'];
+  if(state.position==='vendor')
+    return['amber','Vendor seat = weak','You’re a replaceable cost-line, not a partner. Fine for cash today, but no upside and easily swapped. Move to licence fee, revenue share, or equity.'];
+  if(sodaCash<=0)
+    return['amber','No return modelled','Structure is sound but SodaLabs earns nothing in this configuration — set a licence fee, revenue share, or equity.'];
+  if(state.ip==='licensed'&&(state.position==='equity'||state.position==='revshare'||state.position==='licence'))
+    return['green','Defensible','Engine stays yours (licensed, never assigned) and your return sits outside / alongside the non-profit. JMJ gets the public-good wrapper; SodaLabs keeps the asset and a real return. This is the shape to put in writing while it’s still a strawman.'];
+  return['amber','Workable — define control','Joint IP / hybrid can work, but pin down who controls the commercial subsidiary and how the engine is governed before committing build hours.'];
+}
+
+function render(){
+  // presets active
+  document.querySelectorAll('.preset').forEach(p=>{
+    const pv=PRESETS[p.dataset.p]; let m=pv&&Object.keys(pv).every(k=>state[k]===pv[k]); p.classList.toggle('active',!!m);
+  });
+  // segs
+  document.querySelectorAll('.seg').forEach(s=>{const k=s.dataset.k;s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',state[k]===b.dataset.v));});
+  // ranges
+  ['equityPct','revsharePct'].forEach(k=>{document.querySelector('[data-k='+k+']').value=state[k];document.getElementById(k+'_v').textContent=state[k]+'%';});
+  // numbers
+  document.querySelectorAll('input[type=number]').forEach(i=>{i.value=state[i.dataset.k];});
+  document.getElementById('prebuiltToggle').classList.toggle('on',state.prebuilt);
+
+  const c=calc();const [cls,title,text]=verdict();
+  const v=document.getElementById('verdict');v.className='verdict '+cls;
+  document.getElementById('verdictTitle').textContent=title;document.getElementById('verdictText').textContent=text;
+
+  const entityTxt={npo:'a non-profit (profits plough back into JMJ)',forprofit:'a for-profit company',hybrid:'a hybrid — non-profit face + commercial subsidiary'}[state.entity];
+  const ipTxt={licensed:'licensed to the entity (never assigned)',joint:'held as joint IP',assigned:'assigned to the entity'}[state.ip];
+  const posTxt={equity:'a founding technology partner holding '+state.equityPct+'% equity',revshare:'a '+state.revsharePct+'% revenue-share partner',licence:'a licensor charging '+R(state.licenceFee)+'/mo',vendor:'a vendor (cost-line)'}[state.position];
+  document.getElementById('structline').innerHTML='Entity is <b>'+entityTxt+'</b>. The SodaLabs engine is <b>'+ipTxt+'</b>. SodaLabs sits as <b>'+posTxt+'</b>.';
+
+  document.getElementById('n_build').textContent=Rk(c.build);
+  document.getElementById('s_build').textContent='core engine already built (not funded)';
+  document.getElementById('n_run').textContent=Rk(c.run)+'/yr';
+  document.getElementById('n_rev').textContent=Rk(c.rev)+'/yr';
+  document.getElementById('s_rev').textContent='grant '+Rk(state.grant)+' · subs '+Rk(state.subs*state.subPrice*12)+' · ent '+Rk(state.enterprise);
+  document.getElementById('n_soda').textContent=Rk(c.sodaCash)+'/yr';
+  const eqNote=state.position==='equity'?' + '+state.equityPct+'% equity value':'';
+  document.getElementById('s_soda').textContent=(c.licence?'licence '+Rk(c.licence):'')+(c.revshare?(c.licence?' · ':'')+'revshare '+Rk(c.revshare):'')+eqNote||'—';
+
+  // bar: run / soda / surplus over revenue
+  const rev=Math.max(c.rev,1);
+  const seg=(val,col,lbl)=>{const pct=Math.max(0,val)/rev*100;return pct<1?'':'<div style="width:'+pct+'%;background:'+col+'">'+(pct>10?lbl:'')+'</div>';};
+  let barHtml=seg(c.run,'var(--cisco)','run')+seg(c.sodaCash,'var(--green)','SodaLabs')+seg(Math.max(0,c.surplus),'var(--gold)','→ JMJ');
+  if(c.surplus<0)barHtml+='<div style="width:'+(Math.min(-c.surplus,rev)/rev*100)+'%;background:var(--red)">deficit</div>';
+  document.getElementById('bar').innerHTML=barHtml;
+
+  updatePrompt(c);
+}
+
+function updatePrompt(c){
+  const entityTxt={npo:'a non-profit, with profits ploughed back into Jozi My Jozi',forprofit:'a for-profit company',hybrid:'a hybrid structure (non-profit public face + a commercial subsidiary)'}[state.entity];
+  const ipTxt={licensed:'The SodaLabs engine is LICENSED to the entity and never assigned — the IP stays with SodaLabs.',joint:'The engine is held as joint IP between SodaLabs and the entity.',assigned:'The engine is assigned to the entity.'}[state.ip];
+  const posTxt={equity:'SodaLabs enters as a founding technology partner holding '+state.equityPct+'% equity'+(state.revsharePct>0?' plus a '+state.revsharePct+'% revenue share':'')+(state.licenceFee>0?' and a licence fee of '+R(state.licenceFee)+'/month':'')+'.',
+    revshare:'SodaLabs takes a '+state.revsharePct+'% revenue share'+(state.licenceFee>0?' plus a licence fee of '+R(state.licenceFee)+'/month':'')+'.',
+    licence:'SodaLabs licenses the engine for '+R(state.licenceFee)+'/month.',
+    vendor:'SodaLabs is engaged as a vendor (a cost line) — no equity or ongoing share.'}[state.position];
+  const [cls,title,text]=verdict();
+  const flag=cls==='green'?'':'\n⚠ RISK — '+title+': '+text;
+  const p=
+'PROPOSED STRUCTURE — JMJ Intelligence\n'+
+'Entity: '+entityTxt+'.\n'+
+ipTxt+'\n'+
+posTxt+'\n\n'+
+'INDICATIVE COSTS (assumptions — to be quoted):\n'+
+'• One-off build: '+R(c.build)+' (core engine already built by SodaLabs, not funded by the entity).\n'+
+'• Annual run: '+R(c.run)+' (hosting, LLM/API, maintenance, support).\n'+
+'• Projected annual revenue: '+R(c.rev)+' — grant '+R(state.grant)+', subscriptions '+R(state.subs*state.subPrice*12)+' ('+state.subs+' @ '+R(state.subPrice)+'/mo), enterprise/CoJ '+R(state.enterprise)+'.\n'+
+'• SodaLabs annual cash return: '+R(c.sodaCash)+(state.position==='equity'?' (plus '+state.equityPct+'% equity value)':'')+'.\n'+
+'• After run costs and SodaLabs’ return, ~'+R(c.surplus)+'/yr '+(state.entity==='npo'?'ploughs back into Jozi My Jozi':'remains in the company')+'.'+
+flag;
+  document.getElementById('prompt').textContent=p;
+}
+
+// wiring
+function setupPresets(){const c=document.getElementById('presets');Object.keys(PRESETS).forEach(name=>{const b=document.createElement('button');b.className='preset';b.dataset.p=name;b.textContent=name;b.onclick=()=>{Object.assign(state,PRESETS[name]);render();};c.appendChild(b);});}
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{state[s.dataset.k]=b.dataset.v;render();}));
+document.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{state[r.dataset.k]=+r.value;render();});
+document.querySelectorAll('input[type=number]').forEach(i=>i.oninput=()=>{state[i.dataset.k]=+i.value||0;render();});
+document.getElementById('prebuiltToggle').onclick=()=>{state.prebuilt=!state.prebuilt;render();};
+document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(document.getElementById('prompt').textContent).then(()=>{const b=document.getElementById('copy');b.textContent='Copied!';b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done');},1500);});};
+
+setupPresets();render();
+</script>
+</body>
+</html>
